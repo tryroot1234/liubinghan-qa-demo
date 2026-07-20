@@ -1,0 +1,9 @@
+# Playwright + Pytest 自动化测试演示项目依赖
+pytest==8.3.4
+playwright==1.49.0
+pytest-playwright==0.6.2
+allure-pytest==2.13.5
+pytest-html==4.1.1
+pytest-xdist==3.6.1
+requests==2.32.3
+python-dotenv==1.0.1

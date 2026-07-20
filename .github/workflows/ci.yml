@@ -1,0 +1,53 @@
+name: CI - 自动化测试
+
+# 触发条件：push 到 main、PR 到 main、手动触发
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11"]
+        browser: [chromium]
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 安装 Playwright 浏览器
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+
+      - name: 运行 API 测试
+        run: pytest tests/test_api.py -m api --alluredir=allure-results
+
+      - name: 运行 UI 测试
+        run: pytest tests/ -m "ui or smoke" --browser=${{ matrix.browser }} --alluredir=allure-results
+
+      - name: 上传测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ matrix.browser }}
+          path: |
+            allure-results/
+            reports/
+            logs/
+          retention-days: 14
